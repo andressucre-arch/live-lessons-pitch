@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Factorial Learning</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --radical: #FF355E;
+    --radical-dark: #E51943;
+    --radical-glow: rgba(255, 53, 94, 0.25);
+    --one-orange: #F97316;
+    --one-red: #E51943;
+    --one-lavender: #A4A5DE;
+    --viridian: #07A2AD;
+    --text: #1E1E31;
+    --text-2: rgba(30, 30, 49, 0.61);
+    --text-3: rgba(30, 30, 49, 0.45);
+    --border: rgba(30, 30, 49, 0.20);
+    --border-s: rgba(30, 30, 49, 0.06);
+    --bg: #FFFFFF;
+    --bg-2: #F4F4F5;
+    --shadow-md: 0 4px 20px 0 rgba(30,30,49,0.08);
+    --r: 10px; --r-md: 12px; --r-lg: 16px; --r-full: 9999px;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', sans-serif; color: var(--text); background: var(--bg);
+    overflow-x: hidden; -webkit-font-smoothing: antialiased;
+    font-size: 14px; line-height: 20px; letter-spacing: -0.005em;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; padding: 2rem; position: relative; overflow: hidden;
+  }
+  .hero::before, .hero::after, .hero .glow-c {
+    position: absolute; width: 500px; height: 500px; border-radius: 50%;
+    filter: blur(120px); opacity: 0.25; animation: gp 8s ease-in-out infinite;
+  }
+  .hero::before { content:''; background: var(--one-lavender); top:20%; left:10%; }
+  .hero::after { content:''; background: var(--one-orange); top:30%; right:10%; animation-delay:2s; }
+  .hero .glow-c { background: var(--one-red); top:15%; left:50%; transform:translateX(-50%); animation-delay:1s; }
+  @keyframes gp { 0%,100%{transform:scale(1);opacity:.2} 50%{transform:scale(1.15);opacity:.35} }
+  .hero h1 { font-size: clamp(3rem,8vw,6rem); font-weight:700; letter-spacing:-0.02em; line-height:1; position:relative; z-index:1; }
+  .hero .sub { font-size: clamp(1rem,2.5vw,1.375rem); color:var(--text-2); margin-top:1.5rem; position:relative; z-index:1; }
+  .hero .tags { display:flex; gap:8px; margin-top:2.5rem; position:relative; z-index:1; flex-wrap:wrap; justify-content:center; }
+  .tag { padding:8px 16px; border-radius:var(--r-full); font-size:.875rem; font-weight:500; background:var(--bg-2); color:var(--text-2); }
+  .tag.on { background:var(--radical); color:#fff; box-shadow:0 4px 24px var(--radical-glow); }
+  .scroll-h { position:absolute; bottom:2rem; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:8px; color:var(--text-3); font-size:.7rem; letter-spacing:.12em; text-transform:uppercase; animation:bo 2s ease-in-out infinite; }
+  .scroll-h svg { width:18px; height:18px; }
+  @keyframes bo { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(8px)} }
+
+  /* ── LAYOUT ── */
+  .s { padding:96px 2rem; max-width:1100px; margin:0 auto; }
+  .panel { min-height:100vh; display:flex; align-items:center; justify-content:center; }
+  .panel.dk { background:var(--text); color:#fff; }
+  .panel.lt { background:var(--bg-2); }
+  .panel.dk2 { background:#161628; color:#fff; }
+  .fw { max-width:100%; }
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center; }
+
+  /* ── TYPE ── */
+  .lab { font-size:.75rem; font-weight:600; text-transform:uppercase; letter-spacing:.15em; color:var(--radical); margin-bottom:1rem; }
+  .dk .lab, .dk2 .lab { color:var(--one-lavender); }
+  h2 { font-size:clamp(1.625rem,5vw,2.25rem); font-weight:700; letter-spacing:-0.02em; line-height:1.1; margin-bottom:1rem; }
+  h3 { font-size:clamp(1rem,2vw,1.25rem); font-weight:600; letter-spacing:-0.01em; line-height:1.3; margin-bottom:6px; }
+  .bt { font-size:1rem; line-height:1.7; color:var(--text-2); max-width:580px; }
+  .dk .bt, .dk2 .bt { color:rgba(255,255,255,.55); }
+
+  /* ── PRODUCT SHOTS ── */
+  .product-shot {
+    width:100%; border-radius:var(--r-md); overflow:hidden;
+    background:var(--bg-2); border:1px solid var(--border-s);
+    aspect-ratio:16/9; display:flex; align-items:center; justify-content:center; position:relative;
+  }
+  .product-shot.dark-shot { background:rgba(255,255,255,.05); border-color:rgba(255,255,255,.08); }
+  .product-shot .ph-label { color:var(--text-3); font-size:.8rem; font-weight:500; text-align:center; padding:1rem; letter-spacing:.05em; }
+  .product-shot.dark-shot .ph-label { color:rgba(255,255,255,.3); }
+  .product-shot .ph-border { position:absolute; inset:12px; border:2px dashed var(--border); border-radius:8px; pointer-events:none; }
+  .product-shot.dark-shot .ph-border { border-color:rgba(255,255,255,.1); }
+
+  /* ── ILLUSTRATION (not product shot — for problem section) ── */
+  .illustration {
+    width:100%; border-radius:var(--r-md); overflow:hidden;
+    background: linear-gradient(135deg, #FFF0F3 0%, #F4F4F5 50%, #F0F0FF 100%);
+    border:1px solid var(--border-s);
+    aspect-ratio:16/9; display:flex; align-items:center; justify-content:center; position:relative;
+  }
+  .illustration .ph-label { color:var(--text-3); font-size:.8rem; font-weight:500; text-align:center; padding:1rem; letter-spacing:.05em; }
+  .illustration .ph-border { position:absolute; inset:12px; border:2px dashed rgba(229,25,67,0.15); border-radius:8px; pointer-events:none; }
+
+  /* ── GAP ── */
+  .gap-v { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:24px; margin-top:2rem; }
+  .gap-b { background:var(--bg-2); border-radius:var(--r-md); padding:2rem; text-align:center; }
+  .gap-b h3 { margin-bottom:4px; } .gap-b p { color:var(--text-2); font-size:.875rem; }
+  .gap-b.in { border:2px solid var(--viridian); } .gap-b.out { border:2px dashed var(--border); opacity:.7; }
+  .gap-d { display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--text-3); font-size:.7rem; font-weight:500; }
+  .gap-d .ln { width:2px; height:48px; background:repeating-linear-gradient(to bottom,var(--border) 0,var(--border) 4px,transparent 4px,transparent 8px); }
+
+  /* ── GLASS BREAKER ── */
+  .glass {
+    min-height:80vh; display:flex; flex-direction:column; justify-content:center; align-items:center;
+    text-align:center; padding:96px 2rem; background:var(--text); color:#fff;
+  }
+  .glass .big-stat {
+    font-size:clamp(5rem,15vw,12rem); font-weight:900; letter-spacing:-0.04em; line-height:1;
+    background:linear-gradient(270deg,var(--one-lavender),var(--one-red),var(--one-orange));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  }
+  .glass .glass-line {
+    font-size:clamp(1.25rem,3vw,2rem); font-weight:600; color:#fff; margin-top:1rem;
+    letter-spacing:-0.01em;
+  }
+  .glass .glass-sub {
+    font-size:1rem; color:rgba(255,255,255,.45); margin-top:1rem; max-width:500px; line-height:1.6;
+  }
+
+  /* ── FEATURE BEATS ── */
+  .beat { margin-bottom:96px; }
+  .beat:last-child { margin-bottom:0; }
+
+  /* ── AGENTS ── */
+  .ag-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:2rem; }
+  .ag-card {
+    background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1);
+    border-radius:var(--r-md); padding:1.5rem; text-align:center;
+    opacity:0; transform:translateY(30px) scale(.95); transition:opacity .5s ease, transform .5s ease;
+  }
+  .ag-card.visible { opacity:1; transform:translateY(0) scale(1); }
+  .ag-card .ag-i {
+    width:40px; height:40px; border-radius:var(--r);
+    background:linear-gradient(270deg,rgba(164,165,222,.2),rgba(229,25,67,.2),rgba(249,115,22,.2));
+    display:flex; align-items:center; justify-content:center; font-size:1.1rem; margin:0 auto 12px;
+  }
+  .ag-card h3 { font-size:.95rem; color:#fff; margin-bottom:6px; }
+  .ag-card p { font-size:.8rem; opacity:.5; line-height:1.55; color:#fff; }
+
+  /* ── BIZ VISUAL ── */
+  .biz-row { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:2.5rem; }
+  .biz-v { text-align:center; }
+  .biz-v .biz-icon {
+    width:80px; height:80px; border-radius:var(--r-lg); margin:0 auto 16px;
+    display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(135deg,rgba(164,165,222,.15),rgba(229,25,67,.12));
+    border:1px solid rgba(255,255,255,.1);
+  }
+  .biz-v .biz-icon svg { width:36px; height:36px; }
+  .biz-v h3 { font-size:1.05rem; color:#fff; margin-bottom:6px; }
+  .biz-v .biz-one { color:rgba(255,255,255,.45); font-size:.85rem; line-height:1.5; max-width:280px; margin:0 auto; }
+
+  /* bundle visual */
+  .bundle-stack { display:flex; flex-direction:column; gap:6px; width:100%; max-width:420px; margin:0 auto 24px; }
+  .bundle-layer {
+    padding:14px 20px; border-radius:var(--r); font-size:.85rem; font-weight:600; text-align:left;
+    display:flex; align-items:center; gap:10px;
+  }
+  .bundle-layer .bl-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+  .bundle-layer.l1 { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); color:rgba(255,255,255,.5); }
+  .bundle-layer.l1 .bl-dot { background:rgba(255,255,255,.3); }
+  .bundle-layer.l2 { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.1); color:rgba(255,255,255,.6); }
+  .bundle-layer.l2 .bl-dot { background:rgba(255,255,255,.4); }
+  .bundle-layer.l3 { background:linear-gradient(90deg,rgba(255,53,94,.15),rgba(229,25,67,.08)); border:1px solid rgba(255,53,94,.25); color:#fff; }
+  .bundle-layer.l3 .bl-dot { background:var(--radical); box-shadow:0 0 8px var(--radical-glow); }
+  .bundle-wrap {
+    border:2px solid rgba(164,165,222,.25); border-radius:var(--r-md); padding:16px 12px 12px;
+    position:relative; margin-top:12px;
+  }
+  .bundle-wrap .bw-label {
+    position:absolute; top:-10px; left:20px; background:var(--text);
+    padding:0 10px; font-size:.65rem; text-transform:uppercase; letter-spacing:.12em;
+    color:var(--one-lavender); font-weight:600;
+  }
+
+  /* metric pill */
+  .biz-metric {
+    font-size:clamp(2.5rem,5vw,3.5rem); font-weight:800; letter-spacing:-0.03em; line-height:1;
+    background:linear-gradient(270deg,var(--one-lavender),var(--one-red),var(--one-orange));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    margin-bottom:8px;
+  }
+
+  /* flow visual */
+  .flow-h { display:flex; align-items:center; justify-content:center; gap:12px; margin:0 auto 20px; max-width:340px; }
+  .flow-node {
+    padding:8px 14px; border-radius:var(--r); font-size:.75rem; font-weight:600;
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); color:rgba(255,255,255,.6);
+    white-space:nowrap;
+  }
+  .flow-node.glow { background:linear-gradient(135deg,rgba(249,115,22,.15),rgba(229,25,67,.12),rgba(164,165,222,.15)); border-color:rgba(164,165,222,.3); color:#fff; }
+  .flow-arrow { color:var(--radical); font-size:.9rem; flex-shrink:0; }
+
+  /* ── MOCK UI ── */
+  .mock {
+    width:100%; border-radius:var(--r-md); overflow:hidden; font-size:12px;
+    background:#fff; border:1px solid var(--border-s); box-shadow:var(--shadow-md);
+    position:relative;
+  }
+  .mock.dark-mock { background:#1a1a2e; border-color:rgba(255,255,255,.08); }
+  .mock-bar {
+    display:flex; align-items:center; gap:6px; padding:10px 14px;
+    background:var(--bg-2); border-bottom:1px solid var(--border-s);
+  }
+  .mock.dark-mock .mock-bar { background:rgba(255,255,255,.04); border-color:rgba(255,255,255,.06); }
+  .mock-dot { width:7px; height:7px; border-radius:50%; }
+  .mock-dot.r { background:#FF6059; } .mock-dot.y { background:#FFBD2E; } .mock-dot.g { background:#28CA41; }
+  .mock-bar-title { font-size:10px; font-weight:600; color:var(--text-2); margin-left:6px; }
+  .mock.dark-mock .mock-bar-title { color:rgba(255,255,255,.4); }
+  .mock-body { padding:16px; }
+
+  /* avatars */
+  .m-av { width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:9px; font-weight:700; color:#fff; flex-shrink:0; }
+  .m-av.a1 { background:#7C5CFC; } .m-av.a2 { background:#F97316; } .m-av.a3 { background:#07A2AD; }
+  .m-av.a4 { background:#E51943; } .m-av.a5 { background:#A4A5DE; } .m-av.a6 { background:#2563EB; }
+
+  /* status badges */
+  .m-badge { display:inline-block; padding:2px 8px; border-radius:var(--r-full); font-size:9px; font-weight:600; }
+  .m-badge.ok { background:#ECFDF5; color:#059669; } .m-badge.warn { background:#FFF7ED; color:#EA580C; }
+  .m-badge.live { background:rgba(255,53,94,.1); color:var(--radical); } .m-badge.done { background:var(--bg-2); color:var(--text-3); }
+
+  /* mini table */
+  .m-table { width:100%; border-collapse:collapse; font-size:11px; }
+  .m-table th { text-align:left; font-weight:600; color:var(--text-3); font-size:9px; text-transform:uppercase; letter-spacing:.08em; padding:6px 8px; border-bottom:1px solid var(--border-s); }
+  .m-table td { padding:7px 8px; border-bottom:1px solid var(--border-s); color:var(--text); vertical-align:middle; }
+  .m-table tr:last-child td { border-bottom:none; }
+
+  /* mini bars (chart) */
+  .m-bar-wrap { display:flex; align-items:center; gap:6px; }
+  .m-bar { height:6px; border-radius:3px; background:var(--radical); }
+  .m-bar.sec { background:var(--one-lavender); }
+  .m-bar-label { font-size:9px; color:var(--text-3); min-width:28px; text-align:right; }
+
+  /* chat bubble */
+  .m-chat { margin-bottom:10px; }
+  .m-chat:last-child { margin-bottom:0; }
+  .m-chat-row { display:flex; gap:8px; align-items:flex-start; }
+  .m-bubble { padding:8px 12px; border-radius:10px; font-size:11px; line-height:1.5; max-width:85%; }
+  .m-bubble.user { background:var(--bg-2); color:var(--text); border-bottom-left-radius:2px; }
+  .m-bubble.ai { background:linear-gradient(135deg,rgba(249,115,22,.06),rgba(229,25,67,.06),rgba(164,165,222,.08)); border:1px solid rgba(164,165,222,.15); color:var(--text); border-bottom-left-radius:2px; }
+  .m-source { font-size:9px; color:var(--viridian); margin-top:4px; font-weight:500; }
+
+  /* video snippet embed inside chat */
+  .m-clip {
+    margin-top:8px; border-radius:8px; overflow:hidden;
+    border:1px solid var(--border-s); background:#1E1E31; position:relative;
+  }
+  .m-clip-video {
+    width:100%; aspect-ratio:16/7; background:linear-gradient(135deg,#1E1E31 0%,#2a2a44 100%);
+    display:flex; align-items:center; justify-content:center; position:relative;
+  }
+  .m-clip-play {
+    width:32px; height:32px; border-radius:50%; background:rgba(255,255,255,.15);
+    display:flex; align-items:center; justify-content:center; backdrop-filter:blur(4px);
+    border:1px solid rgba(255,255,255,.2);
+  }
+  .m-clip-bar {
+    display:flex; align-items:center; gap:6px; padding:6px 10px;
+    background:rgba(255,255,255,.03); border-top:1px solid rgba(255,255,255,.06);
+  }
+  .m-clip-progress { flex:1; height:3px; background:rgba(255,255,255,.1); border-radius:2px; position:relative; }
+  .m-clip-progress::after { content:''; position:absolute; left:0; top:0; height:100%; width:35%; background:var(--radical); border-radius:2px; }
+  .m-clip-time { font-size:8px; color:rgba(255,255,255,.35); font-weight:500; white-space:nowrap; }
+  .m-clip-speaker {
+    position:absolute; bottom:8px; left:8px; display:flex; align-items:center; gap:5px;
+    background:rgba(0,0,0,.5); backdrop-filter:blur(4px); padding:3px 8px; border-radius:var(--r-full);
+  }
+  .m-clip-speaker-dot { width:5px; height:5px; border-radius:50%; background:var(--radical); animation:livepulse 1.5s ease-in-out infinite; }
+  .m-clip-speaker-name { font-size:8px; color:rgba(255,255,255,.7); font-weight:500; }
+  .m-clip-label {
+    font-size:8px; color:var(--text-3); font-weight:600; text-transform:uppercase; letter-spacing:.08em;
+    margin-top:6px; display:flex; align-items:center; gap:4px;
+  }
+  .m-clip-label svg { flex-shrink:0; }
+
+  /* live session layout */
+  .m-live { display:grid; grid-template-columns:1fr 200px; gap:0; min-height:240px; }
+  .m-video { background:linear-gradient(135deg,#1E1E31 0%,#2a2a44 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; position:relative; }
+  .m-video-circle { width:56px; height:56px; border-radius:50%; background:rgba(255,255,255,.08); display:flex; align-items:center; justify-content:center; margin-bottom:8px; }
+  .m-video-name { color:rgba(255,255,255,.6); font-size:11px; font-weight:500; }
+  .m-live-badge { position:absolute; top:10px; left:10px; display:flex; align-items:center; gap:4px; }
+  .m-live-dot { width:6px; height:6px; border-radius:50%; background:var(--radical); animation:livepulse 1.5s ease-in-out infinite; }
+  @keyframes livepulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  .m-sidebar { border-left:1px solid var(--border-s); display:flex; flex-direction:column; }
+  .m-sidebar-head { padding:8px 10px; font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--text-3); border-bottom:1px solid var(--border-s); }
+  .m-att-row { display:flex; align-items:center; gap:6px; padding:5px 10px; font-size:10px; color:var(--text-2); }
+  .m-att-status { width:5px; height:5px; border-radius:50%; }
+  .m-att-status.on { background:#28CA41; } .m-att-status.off { background:var(--border); }
+  .m-transcript { padding:8px 10px; border-top:1px solid var(--border-s); flex:1; overflow:hidden; }
+  .m-transcript-head { font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--text-3); margin-bottom:6px; }
+  .m-t-line { font-size:10px; color:var(--text-2); line-height:1.5; margin-bottom:4px; }
+  .m-t-line span { color:var(--text); font-weight:600; }
+
+  /* problem illustration: chaotic scatter */
+  .m-scatter {
+    position:relative; width:100%; height:280px; overflow:hidden;
+    background:linear-gradient(145deg,#FAFAFA 0%,#F4F4F5 40%,#FFF5F7 100%);
+  }
+  .m-float {
+    position:absolute; background:#fff; border-radius:8px;
+    box-shadow:0 2px 12px rgba(30,30,49,.08); border:1px solid var(--border-s);
+    display:flex; align-items:center; gap:7px; font-size:10px; font-weight:500; color:var(--text-2);
+    white-space:nowrap; padding:8px 12px;
+  }
+  .m-float .mf-i { font-size:15px; flex-shrink:0; }
+  .m-float.faded { opacity:.45; border-style:dashed; border-color:rgba(30,30,49,.12); }
+  .m-float.warn::after {
+    content:'!'; position:absolute; top:-5px; right:-5px; width:14px; height:14px;
+    border-radius:50%; background:var(--radical); color:#fff; font-size:7px; font-weight:800;
+    display:flex; align-items:center; justify-content:center; line-height:1;
+  }
+  .m-float.q::after {
+    content:'?'; position:absolute; top:-5px; right:-5px; width:14px; height:14px;
+    border-radius:50%; background:#F97316; color:#fff; font-size:7px; font-weight:800;
+    display:flex; align-items:center; justify-content:center; line-height:1;
+  }
+  .m-xline {
+    position:absolute; height:0; border-top:1.5px dashed rgba(229,25,67,.15);
+    transform-origin:left center;
+  }
+
+  /* agent inbox */
+  .m-agent-row { display:flex; align-items:center; gap:10px; padding:10px 14px; border-bottom:1px solid rgba(255,255,255,.04); }
+  .m-agent-row:last-child { border-bottom:none; }
+  .m-agent-icon { width:28px; height:28px; border-radius:8px; background:linear-gradient(135deg,rgba(164,165,222,.2),rgba(229,25,67,.15)); display:flex; align-items:center; justify-content:center; font-size:12px; flex-shrink:0; }
+  .m-agent-text { flex:1; }
+  .m-agent-title { font-size:11px; color:#fff; font-weight:600; }
+  .m-agent-sub { font-size:9px; color:rgba(255,255,255,.35); margin-top:1px; }
+  .m-agent-btn { padding:4px 10px; border-radius:var(--r-full); font-size:9px; font-weight:600; border:none; cursor:pointer; }
+  .m-agent-btn.approve { background:rgba(7,162,173,.15); color:#07A2AD; }
+  .m-agent-btn.dismiss { background:rgba(255,255,255,.06); color:rgba(255,255,255,.3); }
+
+  /* ── CLOSE ── */
+  .close { min-height:60vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:64px 2rem; }
+  .close h2 { font-size:clamp(2.25rem,6vw,3.5rem); margin-bottom:1rem; }
+  .close-tags { display:flex; gap:8px; margin-top:1.5rem; flex-wrap:wrap; justify-content:center; }
+  .close-tags .tag { background:var(--radical); color:#fff; box-shadow:0 4px 24px var(--radical-glow); }
+  .one-bar { height:3px; background:linear-gradient(270deg,var(--one-lavender),var(--one-red),var(--one-orange)); border-radius:var(--r-full); }
+
+  /* ── REVEAL ── */
+  .rv { opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease; }
+  .rv.visible { opacity:1; transform:translateY(0); }
+  .rv-1 { transition-delay:.15s; } .rv-2 { transition-delay:.3s; }
+
+  /* ── RESPONSIVE ── */
+  @media(max-width:768px) {
+    .two-col { grid-template-columns:1fr; gap:24px; }
+    .gap-v { grid-template-columns:1fr; }
+    .gap-d { flex-direction:row; }
+    .gap-d .ln { width:48px; height:2px; background:repeating-linear-gradient(to right,var(--border) 0,var(--border) 4px,transparent 4px,transparent 8px); }
+    .ag-grid { grid-template-columns:1fr; }
+    .biz-row { grid-template-columns:1fr; gap:32px; }
+    .flow-h { flex-wrap:wrap; }
+    .m-live { grid-template-columns:1fr; }
+    .m-sidebar { border-left:none; border-top:1px solid var(--border-s); }
+    .m-video { min-height:160px; }
+    .s { padding:64px 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════
+     ACT 1 — TENSION
+     ══════════════════════════════════════════════════ -->
+
+<div class="hero">
+  <div class="glow-c"></div>
+  <h1 class="rv">Factorial Learning</h1>
+  <p class="sub rv rv-1">Training that runs itself.</p>
+  <div class="tags rv rv-2">
+    <span class="tag">Training Management</span>
+    <span class="tag">Async Learning (LMS)</span>
+    <span class="tag on">Sync Learning (Live Lessons)</span>
+  </div>
+  <div class="scroll-h">
+    <span>Scroll</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+  </div>
+</div>
+
+<!-- THE PROBLEM -->
+<div class="s">
+  <div class="two-col">
+    <div class="rv">
+      <p class="lab">The problem</p>
+      <h2>More than half of all corporate training is invisible to us.</h2>
+      <p class="bt">We track async learning. But instructor-led training — the most valuable kind — happens outside Factorial. Attendance, knowledge, compliance evidence. Gone.</p>
+    </div>
+    <div class="mock rv rv-1" style="position:relative;">
+      <div class="mock-bar"><div class="mock-dot r"></div><div class="mock-dot y"></div><div class="mock-dot g"></div><span class="mock-bar-title">How ILT works today</span></div>
+      <div class="m-scatter">
+        <!-- scattered floating tool cards at different positions, rotations, sizes -->
+        <div class="m-float warn" style="top:12%; left:5%; transform:rotate(-4deg); z-index:4;">
+          <span class="mf-i">📹</span> Zoom call — no recording
+        </div>
+        <div class="m-float" style="top:8%; right:12%; transform:rotate(3deg); z-index:3; padding:6px 10px; font-size:9px;">
+          <span class="mf-i">📧</span> "Can you resend the attendance list?"
+        </div>
+        <div class="m-float faded q" style="top:42%; left:8%; transform:rotate(2deg); z-index:2;">
+          <span class="mf-i">📊</span> asistencia_marzo_v3_FINAL.xlsx
+        </div>
+        <div class="m-float warn" style="top:38%; right:5%; transform:rotate(-6deg); z-index:5; border-color:rgba(229,25,67,.2);">
+          <span class="mf-i">📋</span> Paper sign-in — 2 missing
+        </div>
+        <div class="m-float faded" style="bottom:18%; left:18%; transform:rotate(5deg); z-index:1; font-size:9px;">
+          <span class="mf-i">💬</span> "Did Juan attend or not??"
+        </div>
+        <div class="m-float" style="bottom:12%; right:15%; transform:rotate(-2deg); z-index:3; font-size:9px;">
+          <span class="mf-i">📁</span> Drive / Training / 2026 / March / ...
+        </div>
+        <div class="m-float faded" style="top:58%; left:42%; transform:rotate(-3deg); z-index:1; padding:5px 9px; font-size:8px; opacity:.3;">
+          <span class="mf-i">🗓️</span> Calendar invite — wrong room
+        </div>
+        <!-- dashed red lines connecting nothing (visual noise) -->
+        <div class="m-xline" style="top:35%; left:22%; width:80px; transform:rotate(25deg);"></div>
+        <div class="m-xline" style="top:55%; left:55%; width:60px; transform:rotate(-15deg);"></div>
+        <div class="m-xline" style="top:25%; left:48%; width:70px; transform:rotate(40deg);"></div>
+      </div>
+    </div>
+  </div>
+  <div class="gap-v rv rv-2" style="margin-top:48px;">
+    <div class="gap-b in">
+      <h3>Async Learning (LMS)</h3>
+      <p>Inside Factorial. Tracked.</p>
+    </div>
+    <div class="gap-d">
+      <div class="ln"></div>
+      <span>gap</span>
+      <div class="ln"></div>
+    </div>
+    <div class="gap-b out">
+      <h3>Sync Learning</h3>
+      <p>Outside Factorial. Invisible.</p>
+    </div>
+  </div>
+</div>
+
+<!-- GLASS BREAKER -->
+<div class="glass">
+  <div class="rv">
+    <div class="big-stat">50%</div>
+    <p class="glass-line">of our training customers are inactive.</p>
+    <p class="glass-sub">The most important training happens outside the platform. So they don't log in. It feels like admin work with no payoff.</p>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     ACT 2 — THE TURN
+     ══════════════════════════════════════════════════ -->
+
+<div class="s" style="text-align:center;">
+  <div class="rv">
+    <p class="lab">The answer</p>
+    <h2>Press Start. The platform does the rest.</h2>
+  </div>
+  <div class="mock rv rv-1" style="margin-top:1.5rem;">
+    <div class="mock-bar">
+      <div class="mock-dot r"></div><div class="mock-dot y"></div><div class="mock-dot g"></div>
+      <span class="mock-bar-title">Factorial — Live Lesson</span>
+      <span class="m-badge live" style="margin-left:auto;">LIVE</span>
+    </div>
+    <div class="m-live">
+      <div class="m-video">
+        <div class="m-live-badge"><div class="m-live-dot"></div><span style="font-size:9px; color:rgba(255,255,255,.5); font-weight:600;">REC 23:41</span></div>
+        <div class="m-video-circle"><svg width="24" height="24" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.5" viewBox="0 0 24 24"><path d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.25a7.5 7.5 0 0115 0"/></svg></div>
+        <div class="m-video-name">Carlos Mendez — PRL Safety Procedures</div>
+        <div style="display:flex; gap:8px; margin-top:12px;">
+          <div style="width:32px; height:32px; border-radius:8px; background:rgba(255,53,94,.15); display:flex; align-items:center; justify-content:center;"><svg width="14" height="14" fill="none" stroke="#FF355E" stroke-width="2" viewBox="0 0 24 24"><path d="M12 18.75a6 6 0 006-6v-3a6 6 0 00-12 0v3a6 6 0 006 6z"/><path d="M12 18.75V21m-4.5-7.5h9"/></svg></div>
+          <div style="width:32px; height:32px; border-radius:8px; background:rgba(255,255,255,.06); display:flex; align-items:center; justify-content:center;"><svg width="14" height="14" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="2" viewBox="0 0 24 24"><path d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z"/></svg></div>
+          <div style="width:32px; height:32px; border-radius:8px; background:rgba(255,255,255,.06); display:flex; align-items:center; justify-content:center;"><svg width="14" height="14" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="2" viewBox="0 0 24 24"><path d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/></svg></div>
+        </div>
+      </div>
+      <div class="m-sidebar">
+        <div class="m-sidebar-head">Attendees (8/10)</div>
+        <div class="m-att-row"><div class="m-att-status on"></div><span class="m-av a1" style="width:18px;height:18px;font-size:7px;">CM</span>Carlos M.</div>
+        <div class="m-att-row"><div class="m-att-status on"></div><span class="m-av a2" style="width:18px;height:18px;font-size:7px;">LR</span>Laura R.</div>
+        <div class="m-att-row"><div class="m-att-status on"></div><span class="m-av a3" style="width:18px;height:18px;font-size:7px;">PG</span>Pablo G.</div>
+        <div class="m-att-row"><div class="m-att-status on"></div><span class="m-av a4" style="width:18px;height:18px;font-size:7px;">MV</span>Maria V.</div>
+        <div class="m-att-row"><div class="m-att-status off"></div><span class="m-av a5" style="width:18px;height:18px;font-size:7px;">JS</span><span style="opacity:.5;">Juan S.</span></div>
+        <div class="m-transcript">
+          <div class="m-transcript-head">Live transcript</div>
+          <div class="m-t-line"><span>Carlos:</span> ...the first step when you detect a chemical spill in Zone B is to activate the...</div>
+          <div class="m-t-line"><span>Carlos:</span> ...containment protocol. You never approach without PPE. Let me show you...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="background:var(--bg-2); padding:32px 2rem; text-align:center;" class="rv">
+  <div style="display:flex; align-items:center; justify-content:center; gap:1.5rem; flex-wrap:wrap;">
+    <span style="font-weight:600;">Instructor presses Start</span>
+    <span style="color:var(--radical); font-size:1.25rem;">→</span>
+    <span style="font-weight:600;">Session runs inside Factorial</span>
+    <span style="color:var(--radical); font-size:1.25rem;">→</span>
+    <span style="font-weight:600;">Attendance, transcript, evidence — captured</span>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     ACT 3 — WHAT THE PRODUCT UNLOCKS
+     (feature → benefit, each with product shot)
+     ══════════════════════════════════════════════════ -->
+
+<div class="s">
+  <div class="rv" style="text-align:center; margin-bottom:48px;">
+    <p class="lab">What the product unlocks</p>
+    <h2>Three things that weren't possible before.</h2>
+  </div>
+
+  <!-- Feature 1: Compliance -->
+  <div class="two-col rv beat">
+    <div>
+      <h3>Automatic compliance evidence</h3>
+      <p class="bt">FUNDAE — Spain's training subsidy — requires 20+ documents per training action. Signed attendance, satisfaction surveys, 4-year retention. Today, all manual. With Live Lessons, the platform captures it as a byproduct of running the session.</p>
+    </div>
+    <div class="mock">
+      <div class="mock-bar"><div class="mock-dot r"></div><div class="mock-dot y"></div><div class="mock-dot g"></div><span class="mock-bar-title">FUNDAE Compliance Report</span><span class="m-badge ok" style="margin-left:auto;">Ready to submit</span></div>
+      <div class="mock-body">
+        <table class="m-table">
+          <thead><tr><th>Document</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td style="display:flex;align-items:center;gap:6px;"><svg width="12" height="12" fill="#059669" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg>Signed attendance sheet</td><td><span class="m-badge ok">Auto-generated</span></td></tr>
+            <tr><td style="display:flex;align-items:center;gap:6px;"><svg width="12" height="12" fill="#059669" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg>Session duration proof</td><td><span class="m-badge ok">Auto-generated</span></td></tr>
+            <tr><td style="display:flex;align-items:center;gap:6px;"><svg width="12" height="12" fill="#059669" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg>Participant satisfaction survey</td><td><span class="m-badge ok">8/8 collected</span></td></tr>
+            <tr><td style="display:flex;align-items:center;gap:6px;"><svg width="12" height="12" fill="#059669" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg>Training content evidence</td><td><span class="m-badge ok">Auto-generated</span></td></tr>
+            <tr><td style="display:flex;align-items:center;gap:6px;"><svg width="12" height="12" fill="#059669" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg>Instructor qualification</td><td><span class="m-badge ok">On file</span></td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:10px; padding:8px 12px; background:var(--bg-2); border-radius:8px; display:flex; align-items:center; gap:8px; font-size:10px; color:var(--text-2);">
+          <svg width="14" height="14" fill="none" stroke="var(--viridian)" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          5 of 5 required documents ready — 4-year retention enabled
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feature 2: Knowledge -->
+  <div class="two-col rv beat">
+    <div class="mock">
+      <div class="mock-bar"><div class="mock-dot r"></div><div class="mock-dot y"></div><div class="mock-dot g"></div><span class="mock-bar-title" style="background:linear-gradient(270deg,var(--one-lavender),var(--one-red),var(--one-orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">ONE</span></div>
+      <div class="mock-body" style="padding:16px;">
+        <div class="m-chat">
+          <div class="m-chat-row">
+            <span class="m-av a2" style="width:22px;height:22px;font-size:8px;margin-top:2px;">LR</span>
+            <div class="m-bubble user">How do I handle a chemical spill in Zone B?</div>
+          </div>
+        </div>
+        <div class="m-chat">
+          <div class="m-chat-row">
+            <div style="width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--one-orange),var(--one-red),var(--one-lavender));flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;"><svg width="10" height="10" fill="#fff" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+            <div style="flex:1; min-width:0;">
+              <div class="m-bubble ai">First, activate the containment protocol and ensure everyone has PPE on. Never approach the spill zone without proper equipment. Then isolate the area using the yellow barrier tape from the safety cabinet near entrance B-2.</div>
+              <!-- Video snippet as source evidence -->
+              <div class="m-clip">
+                <div class="m-clip-video">
+                  <div class="m-clip-play">
+                    <svg width="12" height="12" fill="#fff" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                  </div>
+                  <div class="m-clip-speaker">
+                    <div class="m-clip-speaker-dot"></div>
+                    <span class="m-clip-speaker-name">Carlos Mendez</span>
+                  </div>
+                </div>
+                <div class="m-clip-bar">
+                  <svg width="10" height="10" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2" viewBox="0 0 24 24"><path d="M5 3l14 9-14 9V3z"/></svg>
+                  <div class="m-clip-progress"></div>
+                  <span class="m-clip-time">12:34 / 35:20</span>
+                </div>
+              </div>
+              <div class="m-clip-label">
+                <svg width="10" height="10" fill="none" stroke="var(--viridian)" stroke-width="2" viewBox="0 0 24 24"><path d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z"/></svg>
+                PRL Safety Procedures — March 15 at 12:34
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3>Training becomes company knowledge</h3>
+      <p class="bt">Every session generates a transcript — real experts explaining real processes. That feeds into ONE, Factorial's AI assistant. Employees ask questions, ONE answers from training content. Knowledge that used to disappear after the session now lives forever.</p>
+    </div>
+  </div>
+
+  <!-- Feature 3: Data / ROI -->
+  <div class="two-col rv beat">
+    <div>
+      <h3>Clean data for insights and ROI</h3>
+      <p class="bt">Who attended, for how long, engagement, completion — captured in real time. For the first time, we can actually measure whether training works.</p>
+    </div>
+    <div class="mock">
+      <div class="mock-bar"><div class="mock-dot r"></div><div class="mock-dot y"></div><div class="mock-dot g"></div><span class="mock-bar-title">Training Insights — Q1 2026</span></div>
+      <div class="mock-body">
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px;">
+          <div style="background:var(--bg-2); border-radius:8px; padding:10px; text-align:center;">
+            <div style="font-size:20px; font-weight:800; color:var(--text); letter-spacing:-0.02em;">94%</div>
+            <div style="font-size:9px; color:var(--text-3); font-weight:500;">Completion rate</div>
+          </div>
+          <div style="background:var(--bg-2); border-radius:8px; padding:10px; text-align:center;">
+            <div style="font-size:20px; font-weight:800; color:var(--text); letter-spacing:-0.02em;">847</div>
+            <div style="font-size:9px; color:var(--text-3); font-weight:500;">Hours delivered</div>
+          </div>
+          <div style="background:var(--bg-2); border-radius:8px; padding:10px; text-align:center;">
+            <div style="font-size:20px; font-weight:800; color:var(--radical); letter-spacing:-0.02em;">4.7</div>
+            <div style="font-size:9px; color:var(--text-3); font-weight:500;">Avg satisfaction</div>
+          </div>
+        </div>
+        <div style="font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--text-3); margin-bottom:8px;">Completion by department</div>
+        <div class="m-bar-wrap" style="margin-bottom:6px;"><span style="font-size:10px; min-width:65px; color:var(--text-2);">Operations</span><div class="m-bar" style="width:94%;"></div><span class="m-bar-label">94%</span></div>
+        <div class="m-bar-wrap" style="margin-bottom:6px;"><span style="font-size:10px; min-width:65px; color:var(--text-2);">Sales</span><div class="m-bar sec" style="width:87%;"></div><span class="m-bar-label">87%</span></div>
+        <div class="m-bar-wrap" style="margin-bottom:6px;"><span style="font-size:10px; min-width:65px; color:var(--text-2);">Engineering</span><div class="m-bar" style="width:82%; background:var(--one-orange);"></div><span class="m-bar-label">82%</span></div>
+        <div class="m-bar-wrap"><span style="font-size:10px; min-width:65px; color:var(--text-2);">Support</span><div class="m-bar sec" style="width:78%;"></div><span class="m-bar-label">78%</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     ACT 4 — THE SURPRISE
+     ══════════════════════════════════════════════════ -->
+
+<div class="panel dk2 fw" style="padding:96px 2rem;">
+  <div style="max-width:1000px; width:100%;">
+    <div class="rv" style="text-align:center; margin-bottom:2rem;">
+      <p style="font-size:clamp(1.25rem,3vw,2rem); font-weight:400; color:rgba(255,255,255,.35);">One more thing...</p>
+      <h2 style="color:#fff; margin-top:8px;">The Agents</h2>
+      <p class="bt" style="margin:8px auto 0; text-align:center;">What if the training manager didn't have to operate the system at all?</p>
+    </div>
+    <div class="ag-grid">
+      <div class="ag-card">
+        <div class="ag-i">📅</div>
+        <h3>The Orchestrator</h3>
+        <p>Schedules sessions automatically. Knows what's due, who's free, which rooms work.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-i">🎯</div>
+        <h3>The Assigner</h3>
+        <p>New hire or role change → right training assigned. Manager reviews, not builds.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-i">⚡</div>
+        <h3>The Follow-up Agent</h3>
+        <p>Monitors completion, chases no-shows. Subsidy expiring? Flags it, fixes it.</p>
+      </div>
+    </div>
+    <div class="mock dark-mock rv" style="margin-top:2rem;">
+      <div class="mock-bar"><div class="mock-dot r"></div><div class="mock-dot y"></div><div class="mock-dot g"></div><span class="mock-bar-title">Agent Inbox — 3 suggestions</span></div>
+      <div style="padding:4px 0;">
+        <div class="m-agent-row">
+          <div class="m-agent-icon">📅</div>
+          <div class="m-agent-text">
+            <div class="m-agent-title">Schedule "Fire Safety Refresher" — 12 employees due by April 5</div>
+            <div class="m-agent-sub">Room B available Tue 10am. Instructor: Carlos M. Conflict-free for all attendees.</div>
+          </div>
+          <button class="m-agent-btn approve">Approve</button>
+          <button class="m-agent-btn dismiss">Dismiss</button>
+        </div>
+        <div class="m-agent-row">
+          <div class="m-agent-icon">🎯</div>
+          <div class="m-agent-text">
+            <div class="m-agent-title">Assign onboarding training to 3 new hires starting Monday</div>
+            <div class="m-agent-sub">Matched to role: Warehouse Ops → Safety + Equipment + Compliance track</div>
+          </div>
+          <button class="m-agent-btn approve">Approve</button>
+          <button class="m-agent-btn dismiss">Dismiss</button>
+        </div>
+        <div class="m-agent-row">
+          <div class="m-agent-icon">⚡</div>
+          <div class="m-agent-text">
+            <div class="m-agent-title">2 no-shows from yesterday's GDPR session — reschedule?</div>
+            <div class="m-agent-sub">FUNDAE deadline: April 15. Next available slot: Thursday 2pm.</div>
+          </div>
+          <button class="m-agent-btn approve">Approve</button>
+          <button class="m-agent-btn dismiss">Dismiss</button>
+        </div>
+      </div>
+    </div>
+    <div class="rv rv-2" style="text-align:center; margin-top:2rem;">
+      <p style="color:rgba(255,255,255,.45); font-size:1rem; max-width:600px; margin:0 auto; line-height:1.6;">They set the policies. The agents do the work.<br><span style="background:linear-gradient(270deg,var(--one-lavender),var(--one-red),var(--one-orange)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; font-weight:600;">That's admin to work.</span></p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     ACT 5 — THE BUSINESS CASE
+     ══════════════════════════════════════════════════ -->
+
+<div class="panel dk fw" style="padding:96px 2rem;">
+  <div style="max-width:1000px; width:100%;">
+    <div class="rv" style="text-align:center; margin-bottom:2rem;">
+      <p class="lab">The business case</p>
+      <h2 style="color:#fff;">A new bundle. A new kind of value.</h2>
+    </div>
+
+    <!-- Bundle visual -->
+    <div class="rv rv-1" style="margin-bottom:48px;">
+      <div class="bundle-wrap">
+        <span class="bw-label">The Learning Bundle</span>
+        <div class="bundle-stack">
+          <div class="bundle-layer l1"><span class="bl-dot"></span>Training Management</div>
+          <div class="bundle-layer l2"><span class="bl-dot"></span>Async Learning (LMS)</div>
+          <div class="bundle-layer l3"><span class="bl-dot"></span>Sync Learning (Live Lessons) <span style="margin-left:auto; font-size:.7rem; opacity:.6;">NEW</span></div>
+        </div>
+      </div>
+      <p style="text-align:center; color:rgba(255,255,255,.45); font-size:.85rem; margin-top:12px;">Today we sell two layers. The third creates a new add-on and expands revenue beyond seats.</p>
+    </div>
+
+    <!-- 3 visual metrics -->
+    <div class="biz-row rv rv-2">
+      <!-- Knowledge -->
+      <div class="biz-v">
+        <div class="flow-h">
+          <span class="flow-node">Session</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-node">Transcript</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-node glow">ONE</span>
+        </div>
+        <h3>Company Knowledge</h3>
+        <p class="biz-one">Every session becomes searchable knowledge. A new use case for ONE no competitor offers.</p>
+      </div>
+
+      <!-- Activation -->
+      <div class="biz-v">
+        <div class="biz-metric">50% →</div>
+        <h3>Activation solves itself</h3>
+        <p class="biz-one">Live training inside the platform means a structural reason to log in.</p>
+      </div>
+    </div>
+
+    <!-- Defensibility strip -->
+    <div class="rv" style="margin-top:40px; text-align:center;">
+      <div style="display:flex; align-items:center; justify-content:center; gap:6px; margin-bottom:10px;">
+        <span style="width:20px; height:4px; border-radius:2px; background:rgba(255,255,255,.1);"></span>
+        <span style="width:30px; height:4px; border-radius:2px; background:rgba(255,255,255,.15);"></span>
+        <span style="width:44px; height:4px; border-radius:2px; background:rgba(255,255,255,.2);"></span>
+        <span style="width:60px; height:4px; border-radius:2px; background:rgba(164,165,222,.3);"></span>
+        <span style="width:80px; height:4px; border-radius:2px; background:linear-gradient(90deg,var(--one-lavender),var(--one-red));"></span>
+      </div>
+      <p style="color:rgba(255,255,255,.55); font-size:.85rem;">More sessions → more knowledge in ONE → <span style="color:#fff; font-weight:600;">switching costs compound.</span></p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     CLOSE
+     ══════════════════════════════════════════════════ -->
+
+<div class="close">
+  <div class="rv">
+    <h2>Factorial Learning</h2>
+    <p class="bt" style="text-align:center; margin:0 auto;">Manage. Deliver async. Deliver live. The third layer completes the platform — and everything that follows changes the business.</p>
+    <div class="close-tags">
+      <span class="tag">Training Management</span>
+      <span class="tag">Async Learning (LMS)</span>
+      <span class="tag">Sync Learning (Live Lessons)</span>
+    </div>
+    <div style="width:200px; margin:24px auto 0;" class="one-bar"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════ JS ═══════════════════ -->
+<script>
+  const obs = new IntersectionObserver(e => { e.forEach(en => { if(en.isIntersecting) en.target.classList.add('visible'); }); }, {threshold:.12, rootMargin:'0px 0px -40px 0px'});
+  document.querySelectorAll('.rv,.ag-card').forEach(el => obs.observe(el));
+
+  const hero = document.querySelector('.hero');
+  window.addEventListener('scroll', () => {
+    const s = window.pageYOffset;
+    if(s < window.innerHeight) {
+      const h1=hero.querySelector('h1'), sub=hero.querySelector('.sub'), tags=hero.querySelector('.tags');
+      if(h1) h1.style.transform=`translateY(${s*.3}px)`;
+      if(sub) sub.style.transform=`translateY(${s*.2}px)`;
+      if(tags) tags.style.transform=`translateY(${s*.1}px)`;
+      hero.style.opacity = 1-(s/window.innerHeight)*.6;
+    }
+  });
+
+  const stagger = (sel, delay) => {
+    const o = new IntersectionObserver(e => { e.forEach((en,i) => { if(en.isIntersecting) setTimeout(()=>en.target.classList.add('visible'), i*delay); }); },{threshold:.1});
+    document.querySelectorAll(sel).forEach(el => o.observe(el));
+  };
+  stagger('.ag-card', 200);
+</script>
+
+</body>
+</html>
